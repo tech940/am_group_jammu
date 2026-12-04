@@ -114,6 +114,20 @@ function titleLabel(v: InventoryVehicle, level: number): string {
   return `${nameWithFuel(v)}${extra ? `, ${extra}` : ''}`
 }
 
+/**
+ * Shorter forms of the label, for when the full one does not fit: without the
+ * fuel, then without the trim as well. Trims made titles of up to 74
+ * characters ("2022 Hyundai Alcazar 2.0 MT Prestige Executive 7 Petrol in
+ * Jammu — ₹9.20 L"), and a search result cut the price off the end. The year,
+ * make, model and anything needed to tell the car apart always stay.
+ */
+function shorterLabels(v: InventoryVehicle, level: number): string[] {
+  const extra = TELL_APART[level](v)
+  const tail = extra ? `, ${extra}` : ''
+  const year = v.year !== null && !has(v.title, String(v.year)) ? `${v.year} ` : ''
+  return [`${carName(v)}${tail}`, `${year}${v.title}${tail}`]
+}
+
 /** Two cars would get the same title when this string matches. */
 const titleKey = (v: InventoryVehicle, level: number) =>
   `${titleLabel(v, level)}|${v.price !== null ? v.priceShort : ''}`.toLowerCase()
@@ -136,6 +150,7 @@ export function carTitle(v: InventoryVehicle, onSale: InventoryVehicle[]): strin
   // Fullest first; the first that fits is used. The site name goes before
   // the word "Used" does, because "used" is what people type and the site
   // name is already in the address under the title. The price is never cut.
+  const shorter = shorterLabels(v, level === -1 ? TELL_APART.length - 1 : level)
   const candidates =
     v.price !== null
       ? [
@@ -143,6 +158,7 @@ export function carTitle(v: InventoryVehicle, onSale: InventoryVehicle[]): strin
           `Used ${label} in ${CITY} — ${v.priceShort}`,
           `${label} in ${CITY} — ${v.priceShort} | AM Group`,
           `${label} in ${CITY} — ${v.priceShort}`,
+          ...shorter.flatMap((l) => [`Used ${l} in ${CITY} — ${v.priceShort}`, `${l} in ${CITY} — ${v.priceShort}`]),
         ]
       : [
           `Used ${label} for sale in ${CITY} | AM Group`,

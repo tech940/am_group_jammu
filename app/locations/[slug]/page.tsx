@@ -77,7 +77,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { vehicles } = await getInventory()
 
   return {
-    title,
+    // The layout appends " | AM Group" (11 characters). A heading that would
+    // then pass the ~60 a search result shows ("Used Cars at AM Kia (Kia
+    // Certified Pre-Owned), Jammu") goes without it, so nothing is cut.
+    title: title.length + 11 > 60 ? { absolute: title } : title,
     description,
     alternates: { canonical: `/locations/${loc.slug}` },
     robots: INDEX_ROBOTS,

@@ -23,6 +23,13 @@ import type { InventoryVehicle } from "@/lib/inventory/types"
 // data do not resolve relative paths.
 const LOGO = `${SITE_URL}/logo-am-group-square.png`
 
+/**
+ * A relative price level, as Google's local-business guide shows it ("$$"),
+ * not a live figure: stock prices change daily and a stale range in markup
+ * would misstate them. The Rich Results Test flagged it as missing.
+ */
+const PRICE_RANGE = "₹₹"
+
 /** @id of the business. */
 export function dealerId(): string {
   return `${SITE_URL}/#dealer`
@@ -95,6 +102,7 @@ export function siteDealerNode(location: Location) {
     telephone: location.phoneE164,
     address: postalAddress(location),
     parentOrganization: { "@id": dealerId() },
+    priceRange: PRICE_RANGE,
   }
   if (!location.addressConfirmed) return base
 
@@ -151,6 +159,7 @@ function dealerNode() {
     alternateName: SITE_NAME,
     url: SITE_URL,
     logo: LOGO,
+    priceRange: PRICE_RANGE,
     // A photograph of the business, not the logo again: search engines use
     // `image` as a picture of the place, and showed the logo as the thumbnail.
     image: `${SITE_URL}/sell/am-hyundai-showroom.webp`,
