@@ -59,7 +59,7 @@ export function buildListingCopy(
 
   if (total > 0) {
     intro.push(
-      `AM Group has ${total} used ${total === 1 ? 'car' : 'cars'} for sale in ${cityName} right now` +
+      `AM Group has ${total} second hand ${total === 1 ? 'car' : 'cars'} for sale in ${cityName} right now` +
         `${makes.length ? `, covering ${list(makes)}` : ''}. ` +
         `Prices start from ${priceLow} and go up to ${priceHigh}, with model years spanning ${yearLow} to ${yearHigh}.`,
     )

@@ -284,7 +284,7 @@ export default function InventoryClient({
         <h1 className="font-display text-h1 text-ink mb-1">
           {isFiltered
             ? `${matchedCount > 0 ? `${matchedCount} ` : ""}Used ${headingScope ? `${headingScope} ` : ""}Cars in Stock`
-            : `Used Cars in Jammu${matchedCount > 0 ? ` — ${matchedCount} Second Hand ${matchedCount === 1 ? "Car" : "Cars"} in Stock` : ""}`}
+            : `Second Hand Cars in Jammu${matchedCount > 0 ? ` — ${matchedCount} Used ${matchedCount === 1 ? "Car" : "Cars"} in Stock` : ""}`}
         </h1>
       </section>
 

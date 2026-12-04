@@ -109,8 +109,10 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
   const title = isFiltered
     ? `${n > 0 ? `${n} ` : ""}Used ${scope ? `${scope} ` : ""}Cars in Stock${suffix}`
-    : // Both phrasings people search, as every page ranking for them writes it.
-      `Used Cars in Jammu | ${n > 0 ? `${n} ` : ""}Second Hand Cars for Sale${suffix}`
+    : // Both phrasings people search. "Second hand cars in Jammu" leads: Semrush
+      // (India, 2026-12-04) put it at 2,400 searches a month against 720 for
+      // "used cars in Jammu".
+      `Second Hand Cars in Jammu | ${n > 0 ? `${n} ` : ""}Used Cars for Sale${suffix}`
 
   const makes = facets.makes.map((m) => m.label).join(", ")
   const priceFrom = vehicles.length > 0 && facets.priceRange.max > 0 ? formatINRShort(facets.priceRange.min) : null
@@ -121,7 +123,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
       ? fitDescription([
           isFiltered
             ? `Browse ${n} used ${scope ? `${scope} ` : ""}cars in stock at AM Group, Jammu.`
-            : `Used cars in Jammu: ${n} second hand cars for sale at AM Group${makes ? `, ${makes}` : ""}.`,
+            : `Second hand cars in Jammu: ${n} used cars for sale at AM Group${makes ? `, ${makes}` : ""}.`,
           priceFrom && !isFiltered && `Prices from ${priceFrom}.`,
           "Real photos and odometer readings.",
           "Filter by make, budget, fuel and gearbox.",
