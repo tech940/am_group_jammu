@@ -165,5 +165,7 @@ export const CARD_PHOTO_LIMIT = 8
  * total, and the car's own page still loads the full list for its gallery.
  */
 export function toCardVehicle(v: InventoryVehicle, photos = CARD_PHOTO_LIMIT): InventoryVehicle {
-  return v.images.length > photos ? { ...v, images: v.images.slice(0, photos) } : v
+  // The dealer's description is not on a card, the enquiry form or the
+  // analytics item either, and it is the longest text a car carries.
+  return { ...v, images: v.images.length > photos ? v.images.slice(0, photos) : v.images, description: null }
 }

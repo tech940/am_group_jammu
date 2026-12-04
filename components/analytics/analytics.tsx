@@ -66,7 +66,18 @@ import { ConsentNotice } from "./consent-notice"
  * counted, the same trade the old Clarity rule already made.
  */
 const QUIET_MS = 1000
-const MAX_WAIT_MS = 8000
+const MAX_WAIT_MS = 15_000
+
+/**
+ * FIRST INTERACTION (2026-12-04). Lighthouse on a phone profile measured the
+ * three scripts blocking the page for about 1.3 s while it was still painting
+ * its first screen (score 53, LCP 4.5 s). Starting them only once the visitor
+ * has scrolled, tapped, typed or moved the mouse keeps the first screen to the
+ * page's own work. A visitor who never touches the page is counted after
+ * MAX_WAIT_MS.
+ */
+const INTERACTIONS = ["pointerdown", "keydown", "touchstart", "scroll", "wheel", "mousemove"] as const
+let interacted = false
 
 /**
  * True once the page has loaded and the visitor has stopped scrolling for a
@@ -93,16 +104,24 @@ function useQuietMoment(enabled: boolean, after = true): boolean {
       window.clearTimeout(timer)
       timer = window.setTimeout(whenIdle, QUIET_MS)
     }
-    const start = () => {
+    // The quiet-moment wait begins at the first interaction (see INTERACTIONS).
+    const begin = () => {
+      interacted = true
+      for (const ev of INTERACTIONS) window.removeEventListener(ev, begin)
       arm()
-      cap = window.setTimeout(whenIdle, MAX_WAIT_MS)
       for (const ev of ["scroll", "touchmove", "wheel"] as const) window.addEventListener(ev, arm, { passive: true })
+    }
+    const start = () => {
+      cap = window.setTimeout(whenIdle, MAX_WAIT_MS)
+      if (interacted) begin()
+      else for (const ev of INTERACTIONS) window.addEventListener(ev, begin, { passive: true })
     }
     if (document.readyState === "complete") start()
     else window.addEventListener("load", start, { once: true })
     return () => {
       done = true
       window.removeEventListener("load", start)
+      for (const ev of INTERACTIONS) window.removeEventListener(ev, begin)
       for (const ev of ["scroll", "touchmove", "wheel"] as const) window.removeEventListener(ev, arm)
       window.clearTimeout(timer)
       window.clearTimeout(cap)
